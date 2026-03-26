@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>售后订单 - 画布地球后台管理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); color: white; flex-shrink: 0; position: fixed; height: 100vh; overflow-y: auto; }
+    .logo { padding: 20px; font-size: 18px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { font-size: 24px; }
+    .nav-section { padding: 16px 0; }
+    .nav-title { padding: 8px 20px; font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: all 0.3s; border-left: 3px solid transparent; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-color: #667eea; }
+    .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+    .main { flex: 1; margin-left: 220px; background: #f5f5f5; }
+    .header { background: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+    .page-title { font-size: 18px; font-weight: 600; color: #333; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+    .content { padding: 24px; }
+    .tabs { background: white; border-radius: 8px; margin-bottom: 16px; display: flex; overflow: hidden; }
+    .tab { flex: 1; padding: 12px; text-align: center; font-size: 14px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab.active { color: #667eea; border-color: #667eea; background: #f8f8ff; }
+    .table-card { background: white; border-radius: 12px; overflow: hidden; }
+    .table-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #eee; }
+    .table-title { font-size: 16px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #f5f5f5; font-size: 13px; }
+    th { background: #fafafa; font-weight: 600; color: #666; white-space: nowrap; }
+    td { color: #333; }
+    tr:hover { background: #fafafa; }
+    .status { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; }
+    .status.success { background: #e8f5e9; color: #4caf50; }
+    .status.warning { background: #fff3e0; color: #ff9800; }
+    .status.danger { background: #ffebee; color: #f44336; }
+    .highlight { color: #ff6b6b; }
+    .action-link { color: #667eea; cursor: pointer; text-decoration: none; margin-right: 8px; }
+    .action-link:hover { text-decoration: underline; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 16px; }
+    .page-btn { padding: 6px 12px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .page-btn.active { background: #667eea; color: white; border-color: #667eea; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="logo"><span class="logo-icon">🌍</span><span>画布地球</span></div>
+      <div class="nav-section">
+        <div class="nav-title">概览</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span><span>控制台</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">会员管理</div>
+        <a href="member-list.html" class="nav-item"><span class="nav-icon">👥</span><span>会员列表</span></a>
+        <a href="member-levels.html" class="nav-item"><span class="nav-icon">🏆</span><span>等级设置</span></a>
+        <a href="member-gold-recharge.html" class="nav-item"><span class="nav-icon">💰</span><span>充值记录</span></a>
+        <a href="member-gold-consume.html" class="nav-item"><span class="nav-icon">📝</span><span>消耗记录</span></a>
+        <a href="member-gold-transfer.html" class="nav-item"><span class="nav-icon">🎁</span><span>转赠记录</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">订单管理</div>
+        <a href="order-list.html" class="nav-item"><span class="nav-icon">📦</span><span>订单列表</span></a>
+        <a href="order-refund.html" class="nav-item active"><span class="nav-icon">🔄</span><span>售后订单</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">推广员管理</div>
+        <a href="promoter-list.html" class="nav-item"><span class="nav-icon">📈</span><span>推广员列表</span></a>
+        <a href="promoter-settings.html" class="nav-item"><span class="nav-icon">⚙️</span><span>分成与提现设置</span></a>
+        <a href="promoter-commission.html" class="nav-item"><span class="nav-icon">💵</span><span>订单提成记录</span></a>
+        <a href="promoter-withdraw.html" class="nav-item"><span class="nav-icon">💳</span><span>提现申请</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">用户管理</div>
+        <a href="user-list.html" class="nav-item"><span class="nav-icon">👤</span><span>用户列表</span></a>
+        <a href="user-detail.html" class="nav-item"><span class="nav-icon">📋</span><span>用户详情</span></a>
+      </div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h1 class="page-title">售后订单</h1>
+        <div class="header-right"><div class="user-avatar">A</div></div>
+      </div>
+      <div class="content">
+        <div class="tabs">
+          <div class="tab active">全部</div>
+          <div class="tab">退款中</div>
+          <div class="tab">已退款</div>
+          <div class="tab">拒绝退款</div>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-title">售后订单列表 (共 28 条)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>订单号</th>
+                <th>用户</th>
+                <th>商品</th>
+                <th>支付方式</th>
+                <th>应支付金额</th>
+                <th>折扣比例</th>
+                <th>售后金额</th>
+                <th>会员等级</th>
+                <th>一级推广员</th>
+                <th>二级推广员</th>
+                <th>状态</th>
+                <th>售后时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>20260324003</td>
+                <td>王五<br>137****7777</td>
+                <td>桂林龙脊梯田漫享轮住</td>
+                <td>微信支付</td>
+                <td class="highlight">¥5,999</td>
+                <td>-</td>
+                <td class="highlight">¥5,999</td>
+                <td>普通</td>
+                <td>-</td>
+                <td>-</td>
+                <td><span class="status success">已退款</span></td>
+                <td>2026-03-24 18:00</td>
+              </tr>
+              <tr>
+                <td>20260320005</td>
+                <td>孙八<br>134****3333</td>
+                <td>云南大理双廊海景民宿</td>
+                <td>会员金</td>
+                <td class="highlight">¥2,099</td>
+                <td>9.5折</td>
+                <td class="highlight">¥1,899</td>
+                <td>白银会员</td>
+                <td>王推广 ¥285</td>
+                <td>-</td>
+                <td><span class="status warning">退款中</span></td>
+                <td>2026-03-20 14:30</td>
+              </tr>
+              <tr>
+                <td>20260315006</td>
+                <td>周九<br>133****2222</td>
+                <td>清远英德洞天仙境研学</td>
+                <td>微信支付</td>
+                <td class="highlight">¥2,999</td>
+                <td>-</td>
+                <td class="highlight">¥2,999</td>
+                <td>普通</td>
+                <td>李推广 ¥450</td>
+                <td>-</td>
+                <td><span class="status success">已退款</span></td>
+                <td>2026-03-15 16:20</td>
+              </tr>
+              <tr>
+                <td>20260310007</td>
+                <td>吴十<br>132****1111</td>
+                <td>莫干山特色民宿</td>
+                <td>会员金</td>
+                <td class="highlight">¥1,799</td>
+                <td>9折</td>
+                <td class="highlight">¥1,519</td>
+                <td>黄金会员</td>
+                <td>陈推广 ¥228</td>
+                <td>李推广 ¥122</td>
+                <td><span class="status danger">已拒绝</span></td>
+                <td>2026-03-10 10:15</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

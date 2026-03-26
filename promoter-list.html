@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推广员列表 - 画布地球后台管理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 220px; background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%); color: white; flex-shrink: 0; position: fixed; height: 100vh; overflow-y: auto; }
+    .logo { padding: 20px; font-size: 18px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px; }
+    .logo-icon { font-size: 24px; }
+    .nav-section { padding: 16px 0; }
+    .nav-title { padding: 8px 20px; font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 12px 20px; font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: all 0.3s; border-left: 3px solid transparent; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+    .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-color: #667eea; }
+    .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+    .nav-badge { margin-left: auto; background: #ff6b6b; color: white; font-size: 11px; padding: 2px 6px; border-radius: 10px; }
+    .main { flex: 1; margin-left: 220px; background: #f5f5f5; }
+    .header { background: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; }
+    .page-title { font-size: 18px; font-weight: 600; color: #333; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; }
+    .content { padding: 24px; }
+    .search-bar { background: white; padding: 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 12px; align-items: center; }
+    .search-input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-outline { background: white; border: 1px solid #ddd; color: #333; }
+    .btn-danger { background: #ff6b6b; color: white; }
+    .btn-success { background: #07c160; color: white; }
+    .table-card { background: white; border-radius: 12px; overflow: hidden; }
+    .table-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #eee; }
+    .table-title { font-size: 16px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #f5f5f5; }
+    th { background: #fafafa; font-weight: 600; font-size: 13px; color: #666; }
+    td { font-size: 14px; color: #333; }
+    tr:hover { background: #fafafa; }
+    .status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; }
+    .status.active { background: #e8f5e9; color: #4caf50; }
+    .status.frozen { background: #ffebee; color: #f44336; }
+    .action-link { color: #667eea; cursor: pointer; text-decoration: none; margin-right: 12px; }
+    .action-link:hover { text-decoration: underline; }
+    .action-link.danger { color: #ff6b6b; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 16px; }
+    .page-btn { padding: 6px 12px; border: 1px solid #ddd; background: white; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    .page-btn.active { background: #667eea; color: white; border-color: #667eea; }
+    .user-count { display: flex; gap: 8px; font-size: 12px; }
+    .user-count span { padding: 2px 6px; border-radius: 4px; }
+    .user-count .first { background: #e3f2fd; color: #2196f3; }
+    .user-count .second { background: #f3e5f5; color: #9c27b0; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="logo"><span class="logo-icon">🌍</span><span>画布地球</span></div>
+      <div class="nav-section">
+        <div class="nav-title">概览</div>
+        <a href="index.html" class="nav-item"><span class="nav-icon">📊</span><span>控制台</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">会员管理</div>
+        <a href="member-list.html" class="nav-item"><span class="nav-icon">👥</span><span>会员列表</span></a>
+        <a href="member-levels.html" class="nav-item"><span class="nav-icon">🏆</span><span>等级设置</span></a>
+        <a href="member-gold-recharge.html" class="nav-item"><span class="nav-icon">💰</span><span>充值记录</span></a>
+        <a href="member-gold-consume.html" class="nav-item"><span class="nav-icon">📝</span><span>消耗记录</span></a>
+        <a href="member-gold-transfer.html" class="nav-item"><span class="nav-icon">🎁</span><span>转赠记录</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">订单管理</div>
+        <a href="order-list.html" class="nav-item"><span class="nav-icon">📦</span><span>订单列表</span></a>
+        <a href="order-refund.html" class="nav-item"><span class="nav-icon">🔄</span><span>售后订单</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">推广员管理</div>
+        <a href="promoter-list.html" class="nav-item active"><span class="nav-icon">📈</span><span>推广员列表</span></a>
+        <a href="promoter-settings.html" class="nav-item"><span class="nav-icon">⚙️</span><span>分成与提现设置</span></a>
+        <a href="promoter-commission.html" class="nav-item"><span class="nav-icon">💵</span><span>订单提成记录</span></a>
+        <a href="promoter-withdraw.html" class="nav-item"><span class="nav-icon">💳</span><span>提现申请</span><span class="nav-badge">3</span></a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-title">用户管理</div>
+        <a href="user-list.html" class="nav-item"><span class="nav-icon">👤</span><span>用户列表</span></a>
+        <a href="user-detail.html" class="nav-item"><span class="nav-icon">📋</span><span>用户详情</span></a>
+      </div>
+    </div>
+    <div class="main">
+      <div class="header">
+        <h1 class="page-title">推广员列表</h1>
+        <div class="header-right"><div class="user-avatar">A</div></div>
+      </div>
+      <div class="content">
+        <div class="search-bar">
+          <input type="text" class="search-input" placeholder="搜索推广员ID、电话、姓名">
+          <select><option>全部状态</option><option>正常</option><option>冻结</option></select>
+          <button class="btn btn-primary">搜索</button>
+          <button class="btn btn-outline">导出</button>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-title">推广员列表 (共 89 人)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>推广员ID</th>
+                <th>电话</th>
+                <th>姓名</th>
+                <th>昵称</th>
+                <th>下级用户数</th>
+                <th>注册时间</th>
+                <th>状态</th>
+                <th>提成点</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>P001</td>
+                <td>159****1234</td>
+                <td>李推广</td>
+                <td>小李子</td>
+                <td>
+                  <div class="user-count">
+                    <span class="first">一级 28人</span>
+                    <span class="second">二级 56人</span>
+                  </div>
+                </td>
+                <td>2025-06-15</td>
+                <td><span class="status active">正常</span></td>
+                <td>一级15% 二级8%</td>
+                <td>
+                  <a class="action-link">详情</a>
+                  <a class="action-link danger" onclick="toggleStatus(this, '冻结')">冻结</a>
+                  <a class="action-link">银行卡</a>
+                </td>
+              </tr>
+              <tr>
+                <td>P002</td>
+                <td>158****5678</td>
+                <td>王推广</td>
+                <td>老王</td>
+                <td>
+                  <div class="user-count">
+                    <span class="first">一级 15人</span>
+                    <span class="second">二级 32人</span>
+                  </div>
+                </td>
+                <td>2025-08-20</td>
+                <td><span class="status active">正常</span></td>
+                <td>一级15% 二级8%</td>
+                <td>
+                  <a class="action-link">详情</a>
+                  <a class="action-link danger" onclick="toggleStatus(this, '冻结')">冻结</a>
+                  <a class="action-link">银行卡</a>
+                </td>
+              </tr>
+              <tr>
+                <td>P003</td>
+                <td>157****9012</td>
+                <td>陈推广</td>
+                <td>小陈</td>
+                <td>
+                  <div class="user-count">
+                    <span class="first">一级 8人</span>
+                    <span class="second">二级 18人</span>
+                  </div>
+                </td>
+                <td>2025-10-05</td>
+                <td><span class="status frozen">已冻结</span></td>
+                <td>一级15% 二级8%</td>
+                <td>
+                  <a class="action-link">详情</a>
+                  <a class="action-link" style="color:#07c160" onclick="toggleStatus(this, '解冻')">解冻</a>
+                  <a class="action-link">银行卡</a>
+                </td>
+              </tr>
+              <tr>
+                <td>P004</td>
+                <td>156****3456</td>
+                <td>赵推广</td>
+                <td>赵哥</td>
+                <td>
+                  <div class="user-count">
+                    <span class="first">一级 42人</span>
+                    <span class="second">二级 89人</span>
+                  </div>
+                </td>
+                <td>2025-04-10</td>
+                <td><span class="status active">正常</span></td>
+                <td>一级15% 二级8%</td>
+                <td>
+                  <a class="action-link">详情</a>
+                  <a class="action-link danger" onclick="toggleStatus(this, '冻结')">冻结</a>
+                  <a class="action-link">银行卡</a>
+                </td>
+              </tr>
+              <tr>
+                <td>P005</td>
+                <td>155****7890</td>
+                <td>钱推广</td>
+                <td>小钱钱</td>
+                <td>
+                  <div class="user-count">
+                    <span class="first">一级 5人</span>
+                    <span class="second">二级 12人</span>
+                  </div>
+                </td>
+                <td>2025-12-01</td>
+                <td><span class="status active">正常</span></td>
+                <td>一级15% 二级8%</td>
+                <td>
+                  <a class="action-link">详情</a>
+                  <a class="action-link danger" onclick="toggleStatus(this, '冻结')">冻结</a>
+                  <a class="action-link">银行卡</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <button class="page-btn">‹</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+            <button class="page-btn">...</button>
+            <button class="page-btn">9</button>
+            <button class="page-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleStatus(link, action) {
+      if (confirm(`确定要${action}该推广员吗？`)) {
+        if (action === '冻结') {
+          link.style.color = '#07c160';
+          link.textContent = '解冻';
+          link.onclick = function() { toggleStatus(this, '解冻'); };
+          link.parentElement.previousElementSibling.innerHTML = '<span class="status frozen">已冻结</span>';
+        } else {
+          link.style.color = '#ff6b6b';
+          link.textContent = '冻结';
+          link.onclick = function() { toggleStatus(this, '冻结'); };
+          link.parentElement.previousElementSibling.innerHTML = '<span class="status active">正常</span>';
+        }
+      }
+    }
+  </script>
+</body>
+</html>
